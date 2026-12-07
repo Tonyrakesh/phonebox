@@ -86,6 +86,39 @@ struct PanelView: UIViewRepresentable {
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
             ))
+            let fullScreenCSS = """
+            (function() {
+                const style = document.createElement('style');
+                style.textContent = `
+                    html, body, #root, #app {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        width: 100vw !important;
+                        height: 100vh !important;
+                        overflow: hidden !important;
+                    }
+                    header, [class*="statusBar"], [class*="StatusBar"], [class*="topBar"], [class*="TopBar"], [class*="header"], [class*="Header"] {
+                        display: none !important;
+                        height: 0 !important;
+                        min-height: 0 !important;
+                    }
+                    [class*="grid"], [class*="Grid"], [class*="panel"], [class*="Panel"], [class*="board"], [class*="Board"] {
+                        top: 0 !important;
+                        margin-top: 0 !important;
+                        padding-top: 0 !important;
+                        height: 100vh !important;
+                        max-height: 100vh !important;
+                        aspect-ratio: auto !important;
+                    }
+                `;
+                document.documentElement.appendChild(style);
+            })();
+            """
+            controller.addUserScript(WKUserScript(
+                source: fullScreenCSS,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: true
+            ))
             controller.addScriptMessageHandler(proxyHandler, contentWorld: .page, name: PanelProxyHandler.messageName)
             controller.addScriptMessageHandler(nativeBridge, contentWorld: .page, name: PanelNativeBridge.messageName)
 
