@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   simulator:
-    name: iOS Simulator build
+    name: iOS Device IPA build
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -38,15 +38,15 @@ jobs:
         working-directory: ios/PhoneBox
         run: xcodegen generate
 
-      - name: Build the Simulator app
+      - name: Build the iOS app
         working-directory: ios/PhoneBox
         run: |
           xcodebuild \
             -project PhoneBox.xcodeproj \
             -scheme PhoneBox \
             -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
@@ -55,7 +55,7 @@ jobs:
         working-directory: ios/PhoneBox
         run: |
           set -eu
-          app="build/Build/Products/Debug-iphonesimulator/PhoneBox.app"
+          app="build/Build/Products/Debug-iphoneos/PhoneBox.app"
           test -f "$app/Info.plist"
           test -f "$app/PanelShim.js"
           test -f "$app/www/index.html"
@@ -63,7 +63,13 @@ jobs:
           test -f "$app/www/widgets/basic.js"
           test -f "$app/www/style.css"
 
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r ios/PhoneBox/build/Build/Products/Debug-iphoneos/PhoneBox.app Payload/
+          zip -r PhoneBox.ipa Payload
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: phonebox-ios-simulator
-          path: ios/PhoneBox/build/Build/Products/Debug-iphonesimulator/PhoneBox.app
+          name: phonebox-ios-ipa
+          path: PhoneBox.ipa
